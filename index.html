@@ -1,0 +1,283 @@
+import React, { useState, useEffect } from 'react';
+import { ChevronRight, Play, ArrowRight, Info, BarChart3, History, Settings, Maximize, Volume2, AlertCircle } from 'lucide-react';
+
+const App = () => {
+  const [activeTab, setActiveTab] = useState('stats');
+  const [viewMode, setViewMode] = useState('stats'); // 'stats' or 'watch'
+  const [activeServer, setActiveServer] = useState(1);
+
+  // البيانات المستخرجة من الكود المرفق
+  const matchInfo = {
+    league: "كأس أمم أفريقيا",
+    dateTime: "31 ديسمبر 2025 - 4:00 PM",
+    home: { 
+      name: "غينيا الاستوائية", 
+      logo: "https://img.camel1.live/football/team/3d9171993c26e3bbe878122a09435451.png",
+      rank: 2, points: 8, goalsFor: 5, goalsAgainst: 8
+    },
+    away: { 
+      name: "الجزائر", 
+      logo: "https://img.camel1.live/football/team/c0f3a9cc8c0672341632498cdfb3fff9.png",
+      rank: 1, points: 16, goalsFor: 16, goalsAgainst: 2
+    }
+  };
+
+  const servers = [
+    { id: 1, name: "سيرفر 1", quality: "4K", stability: "عالية" },
+    { id: 2, name: "سيرفر 2", quality: "1080p", stability: "مستقرة" },
+    { id: 3, name: "سيرفر 3", quality: "720p", stability: "متوسطة" },
+    { id: 4, name: "سيرفر 4", quality: "SD", stability: "للانترنت الضعيف" },
+  ];
+
+  const StatBox = ({ label, value, subLabel, isHighlight }) => (
+    <div className={`flex flex-col items-center justify-center p-4 rounded-2xl border ${isHighlight ? 'bg-emerald-500/10 border-emerald-500/20' : 'bg-white/5 border-white/5'}`}>
+      <span className="text-[10px] font-bold text-gray-500 uppercase mb-1">{label}</span>
+      <span className={`text-xl font-black ${isHighlight ? 'text-emerald-500' : 'text-white'}`}>{value}</span>
+      {subLabel && <span className="text-[9px] text-gray-400 mt-1">{subLabel}</span>}
+    </div>
+  );
+
+  const WatchView = () => (
+    <div className="animate-in fade-in duration-500 space-y-6 px-4">
+      {/* Back Button - Top Navigation */}
+      <button 
+        onClick={() => setViewMode('stats')}
+        className="flex items-center gap-2 text-emerald-500 font-black text-xs py-2 hover:bg-emerald-500/10 rounded-lg transition-all group"
+      >
+        <ArrowRight size={18} className="group-hover:-translate-x-1 transition-transform" />
+        العودة إلى تفاصيل المباراة والإحصائيات
+      </button>
+
+      {/* Video Player Section */}
+      <div className="relative aspect-video bg-black rounded-[2rem] overflow-hidden border border-white/10 shadow-2xl group">
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-900">
+           <div className="w-16 h-16 bg-emerald-500 rounded-full flex items-center justify-center animate-pulse mb-4">
+             <Play fill="white" className="text-white ml-1" size={30} />
+           </div>
+           <p className="text-gray-400 font-bold text-sm">جاري التحميل من {servers.find(s => s.id === activeServer).name}...</p>
+        </div>
+        
+        {/* Fake Overlay Controls */}
+        <div className="absolute bottom-0 inset-x-0 p-6 bg-gradient-to-t from-black/90 to-transparent flex items-center justify-between opacity-0 group-hover:opacity-100 transition-opacity">
+          <div className="flex items-center gap-4">
+            <Volume2 size={20} className="text-white" />
+            <div className="h-1 w-20 bg-white/20 rounded-full"><div className="w-2/3 h-full bg-emerald-500 rounded-full"></div></div>
+          </div>
+          <div className="flex items-center gap-4">
+            <Settings size={18} className="text-white" />
+            <Maximize size={18} className="text-white" />
+          </div>
+        </div>
+      </div>
+
+      {/* Servers Selection */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        {servers.map(server => (
+          <button
+            key={server.id}
+            onClick={() => setActiveServer(server.id)}
+            className={`p-4 rounded-2xl border transition-all text-center ${
+              activeServer === server.id 
+              ? 'bg-emerald-500 border-emerald-400 shadow-lg shadow-emerald-500/20' 
+              : 'bg-white/5 border-white/5 hover:border-white/20'
+            }`}
+          >
+            <div className={`text-xs font-black ${activeServer === server.id ? 'text-white' : 'text-gray-300'}`}>{server.name}</div>
+            <div className={`text-[10px] font-bold ${activeServer === server.id ? 'text-emerald-100' : 'text-gray-500'}`}>{server.quality}</div>
+          </button>
+        ))}
+      </div>
+
+      <div className="bg-amber-500/5 border border-amber-500/10 p-4 rounded-2xl flex gap-3">
+        <AlertCircle className="text-amber-500 shrink-0" size={18} />
+        <p className="text-[11px] text-amber-200/60 leading-relaxed font-medium">
+          ملاحظة: إذا واجهت تقطيعاً في البث، جرب الانتقال إلى سيرفر آخر أو قلل جودة المشاهدة.
+        </p>
+      </div>
+      
+      {/* Large Return Button at Bottom */}
+      <button 
+        onClick={() => setViewMode('stats')}
+        className="w-full py-5 rounded-2xl bg-white/5 border border-white/5 font-black text-xs hover:bg-white/10 transition-colors flex items-center justify-center gap-3"
+      >
+        <ArrowRight size={16} />
+        العودة للجدول الزمني والإحصائيات
+      </button>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-[#0b0f1a] text-white font-sans selection:bg-emerald-500/30" dir="rtl">
+      {/* Hero Header */}
+      <header className="relative pt-12 pb-8 px-4 bg-gradient-to-b from-emerald-900/20 to-transparent border-b border-white/5">
+        <div className="max-w-4xl mx-auto flex flex-col items-center">
+          <div className="flex items-center gap-2 text-emerald-500 text-[10px] font-black tracking-widest uppercase mb-8">
+            <span className="w-2 h-2 bg-emerald-500 rounded-full animate-ping"></span>
+            بث مباشر: {matchInfo.league}
+          </div>
+
+          <div className="w-full flex items-center justify-between gap-4 mb-8">
+            <div className="flex-1 flex flex-col items-center gap-3">
+              <div className="w-20 h-20 md:w-28 md:h-28 bg-white/5 rounded-full p-4 border border-white/10 shadow-inner">
+                <img src={matchInfo.home.logo} alt="" className="w-full h-full object-contain" />
+              </div>
+              <span className="font-black text-xs md:text-base text-center">{matchInfo.home.name}</span>
+            </div>
+
+            <div className="flex flex-col items-center">
+              <span className="bg-emerald-500 text-white text-[9px] px-3 py-0.5 rounded-full font-black mb-2 shadow-lg shadow-emerald-500/30">LIVE</span>
+              <div className="text-4xl md:text-6xl font-black italic tracking-tighter opacity-20">VS</div>
+              <div className="text-[10px] text-gray-500 font-bold mt-2">{matchInfo.dateTime}</div>
+            </div>
+
+            <div className="flex-1 flex flex-col items-center gap-3">
+              <div className="w-20 h-20 md:w-28 md:h-28 bg-white/5 rounded-full p-4 border border-white/10 shadow-inner">
+                <img src={matchInfo.away.logo} alt="" className="w-full h-full object-contain" />
+              </div>
+              <span className="font-black text-xs md:text-base text-center">{matchInfo.away.name}</span>
+            </div>
+          </div>
+
+          {viewMode === 'stats' && (
+            <button 
+              onClick={() => setViewMode('watch')}
+              className="bg-emerald-500 hover:bg-emerald-400 px-10 py-4 rounded-2xl font-black text-sm flex items-center gap-3 transition-all transform hover:scale-105 shadow-xl shadow-emerald-500/20"
+            >
+              <Play size={20} fill="currentColor" />
+              دخول البث المباشر
+            </button>
+          )}
+        </div>
+      </header>
+
+      {viewMode === 'stats' ? (
+        <main className="max-w-4xl mx-auto">
+          {/* Tabs Navigation */}
+          <div className="flex border-b border-white/5 sticky top-0 bg-[#0b0f1a]/90 backdrop-blur-md z-30">
+            {['stats', 'h2h', 'about'].map(tab => (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                className={`flex-1 py-5 text-[11px] font-black uppercase tracking-tighter relative transition-colors ${
+                  activeTab === tab ? 'text-emerald-500' : 'text-gray-500'
+                }`}
+              >
+                {tab === 'stats' && 'إحصائيات الموسم'}
+                {tab === 'h2h' && 'المواجهات المباشرة'}
+                {tab === 'about' && 'حول اللقاء'}
+                {activeTab === tab && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-emerald-500"></div>}
+              </button>
+            ))}
+          </div>
+
+          <div className="p-6">
+            {activeTab === 'stats' && (
+              <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 space-y-10">
+                {/* Algeria Stats */}
+                <section>
+                  <div className="flex items-center gap-3 mb-6 border-r-4 border-emerald-500 pr-3">
+                    <h2 className="font-black text-sm uppercase tracking-wider">إحصائيات المنتخب الجزائري</h2>
+                  </div>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <StatBox label="الترتيب" value={matchInfo.away.rank} isHighlight={true} />
+                    <StatBox label="النقاط" value={matchInfo.away.points} />
+                    <StatBox label="الأهداف له" value={matchInfo.away.goalsFor} />
+                    <StatBox label="الأهداف عليه" value={matchInfo.away.goalsAgainst} />
+                  </div>
+                </section>
+
+                {/* Equatorial Guinea Stats */}
+                <section>
+                  <div className="flex items-center gap-3 mb-6 border-r-4 border-gray-600 pr-3">
+                    <h2 className="font-black text-sm uppercase tracking-wider">إحصائيات غينيا الاستوائية</h2>
+                  </div>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <StatBox label="الترتيب" value={matchInfo.home.rank} />
+                    <StatBox label="النقاط" value={matchInfo.home.points} />
+                    <StatBox label="الأهداف له" value={matchInfo.home.goalsFor} />
+                    <StatBox label="الأهداف عليه" value={matchInfo.home.goalsAgainst} />
+                  </div>
+                </section>
+              </div>
+            )}
+
+            {activeTab === 'h2h' && (
+               <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 space-y-4">
+                  <div className="bg-white/5 border border-white/5 p-6 rounded-3xl flex items-center justify-between">
+                    <div>
+                      <div className="text-[10px] font-bold text-gray-500 uppercase mb-1">نسبة فوز غينيا</div>
+                      <div className="text-3xl font-black text-emerald-500">33.33%</div>
+                    </div>
+                    <div className="flex gap-2">
+                      <div className="text-center bg-black/40 p-2 rounded-xl min-w-[50px] border border-white/5">
+                        <div className="text-[9px] text-gray-500">فوز</div>
+                        <div className="font-black">1</div>
+                      </div>
+                      <div className="text-center bg-black/40 p-2 rounded-xl min-w-[50px] border border-white/5">
+                        <div className="text-[9px] text-gray-500">تعادل</div>
+                        <div className="font-black">1</div>
+                      </div>
+                      <div className="text-center bg-black/40 p-2 rounded-xl min-w-[50px] border border-white/5">
+                        <div className="text-[9px] text-gray-500">خسارة</div>
+                        <div className="font-black">1</div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  {/* History List */}
+                  {[
+                    { score: "0-0", home: "غينيا", away: "الجزائر", status: "تعادل" },
+                    { score: "2-0", home: "الجزائر", away: "غينيا", status: "خسارة" },
+                    { score: "0-1", home: "الجزائر", away: "غينيا", status: "فوز" }
+                  ].map((h, i) => (
+                    <div key={i} className="bg-white/5 p-4 rounded-2xl flex items-center justify-between border border-white/5 hover:border-white/10 transition-all">
+                      <span className="font-bold text-xs w-24">{h.home}</span>
+                      <div className="bg-black/40 px-4 py-1.5 rounded-lg font-black text-sm tracking-widest border border-white/5">
+                        {h.score}
+                      </div>
+                      <span className="font-bold text-xs w-24 text-left">{h.away}</span>
+                    </div>
+                  ))}
+               </div>
+            )}
+            
+            {activeTab === 'about' && (
+              <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 bg-white/5 rounded-3xl p-8 border border-white/5">
+                <Info className="text-emerald-500 mb-4" size={32} />
+                <h3 className="font-black text-xl mb-4">كأس أمم أفريقيا 2025</h3>
+                <p className="text-gray-400 text-sm leading-relaxed mb-6">
+                  مباراة حاسمة تجمع بين متصدر المجموعة المنتخب الجزائري، وملاحقه المباشر غينيا الاستوائية. الجزائر تبحث عن النقاط الكاملة لتأمين التأهل المبكر، بينما تسعى غينيا لاستغلال عامل الأرض والجمهور لإحداث المفاجأة.
+                </p>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="bg-black/20 p-4 rounded-2xl border border-white/5">
+                    <div className="text-[10px] text-gray-500 font-bold uppercase mb-1">الاستاد</div>
+                    <div className="text-xs font-black">ملعب مالابو الجديد</div>
+                  </div>
+                  <div className="bg-black/20 p-4 rounded-2xl border border-white/5">
+                    <div className="text-[10px] text-gray-500 font-bold uppercase mb-1">التوقيت</div>
+                    <div className="text-xs font-black">16:00 GMT</div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </main>
+      ) : (
+        <div className="max-w-4xl mx-auto py-8">
+          <WatchView />
+        </div>
+      )}
+
+      {/* Footer Nav */}
+      <footer className="max-w-4xl mx-auto px-6 py-10 border-t border-white/5 mt-10">
+        <div className="flex items-center gap-2 text-[10px] text-gray-600 font-black uppercase">
+          <span>Camel Live</span> <ChevronRight size={12} />
+          <span>كأس أمم أفريقيا</span> <ChevronRight size={12} />
+          <span className="text-gray-400 italic">بث مباشر</span>
+        </div>
+      </footer>
+    </div>
+  );
+};
+
+export default App;
